@@ -91,6 +91,7 @@ public class GrindStoneMenu extends Menu {
 
     @Override
     public void onBottomInventoryClick(@NotNull InventoryClickEvent event) {
+        if (event.isCancelled()) return;
         if (event.isShiftClick()) {
             event.setCancelled(true);
             if (!isNullOrAir(inventory.getItem(configManager.getGrindItemSlot())))
@@ -338,12 +339,14 @@ public class GrindStoneMenu extends Menu {
         if (item.lore() == null) return;
         if (enchantment.getKey().namespace().equals(NamespacedKey.MINECRAFT)) return;
 
-        String displayName = PlainComponentSerializer.plain().serialize(enchantment.displayName(level));
+        Optional<String> displayName = Arrays.stream(PlainComponentSerializer.plain().serialize(enchantment.displayName(level))
+                .split(" ")).findFirst();
+        if (displayName.isEmpty()) return;
         int index = 0;
         boolean contains = false;
         for (Component line : item.lore()) {
             String lineString = PlainComponentSerializer.plain().serialize(line);
-            if (lineString.equals(displayName)) {
+            if (lineString.startsWith(displayName.get())) {
                 contains = true;
                 break;
             }
